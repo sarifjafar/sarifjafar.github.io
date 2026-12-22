@@ -1,7 +1,6 @@
-// A small coverage-guided fuzzer and the deliberately buggy JSON parser it attacks.
-// Runs at build time (first frame) and in the browser (everything after).
-export const STATES = ['value', 'object', 'key', 'key \\', 'key \\u', 'colon', 'string', 'string \\', 'number', 'word', 'after'];
-export const CLASSES = ['{', '}', '[', ']', ':', ',', '"', '\\', '0-9', 'a-z', 'other', 'end'];
+// A deliberately buggy JSON parser for the toy fuzzer.
+const STATES = ['value', 'object', 'key', 'key \\', 'key \\u', 'colon', 'string', 'string \\', 'number', 'word', 'after'];
+const CLASSES = ['{', '}', '[', ']', ':', ',', '"', '\\', '0-9', 'a-z', 'other', 'end'];
 const [VALUE, OBJECT, KEY, KEY_ESC, KEY_U, COLON, STRING, STR_ESC, NUMBER, WORD, AFTER] = STATES.keys();
 const END = 11;
 
@@ -13,8 +12,8 @@ const classOf = (c) => {
   return /[a-z]/i.test(c) ? 9 : 10;
 };
 
-/** Parse `s`, reporting each (state, character class) pair it exercises. */
-export function parse(s, hit) {
+/** Parse a list of characters, reporting each (state, character class) pair it exercises. */
+function parse(s, hit) {
   let state = VALUE, hex = 0;
   const stack = [];
   for (let i = 0; i <= s.length; i++) {
@@ -72,37 +71,8 @@ export function parse(s, hit) {
   }
 }
 
-const ALPHABET = '{}[]:,"\\0123456789abcdefnrtu -.';
-
-export function createFuzzer(seed) {
-  let a = seed >>> 0;
-  const rnd = (n) => { // mulberry32
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) % n;
-  };
-  const f = { hits: new Uint32Array(STATES.length * CLASSES.length), covered: 0, execs: 0, corpus: ['1'], input: '1', crash: null };
-  const char = () => ALPHABET[rnd(ALPHABET.length)];
-  const mutate = (s) => {
-    for (let n = 1 + rnd(3); n--;) {
-      const i = rnd(s.length + 1);
-      const op = rnd(5);
-      if (op < 2) s = s.slice(0, i) + char() + s.slice(i);
-      else if (op === 2) s = s.slice(0, i) + char() + s.slice(i + 1);
-      else if (op === 3) s = s.slice(0, i) + s.slice(i + 1);
-      else { const o = f.corpus[rnd(f.corpus.length)]; s = s.slice(0, i) + o.slice(rnd(o.length + 1)); }
-    }
-    return s.slice(0, 24);
-  };
-  f.step = () => {
-    if (f.crash !== null) return;
-    f.input = mutate(f.corpus[rnd(f.corpus.length)]);
-    f.execs++;
-    let fresh = false;
-    const result = parse(f.input, (e) => { if (!f.hits[e]++) { f.covered++; fresh = true; } });
-    if (result === 'crash') f.crash = f.input;
-    else if (fresh) f.corpus.push(f.input);
-  };
-  return f;
-}
+export const jsonTarget = {
+  rows: STATES, cols: CLASSES, parse, seedInput: ['1'],
+  alphabet: [...'{}[]:,"\\0123456789abcdefnrtu -.'],
+  show: (input) => input.join(''),
+};

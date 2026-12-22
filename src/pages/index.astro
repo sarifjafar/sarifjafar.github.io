@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import photo from '../assets/profile.jpeg';
 import Base from '../layouts/Base.astro';
-import Fuzzer from '../components/Fuzzer.astro';
+import Demos from '../components/Demos.astro';
 import PostList from '../components/PostList.astro';
 import { profile, focus, jobs, projects } from '../data/profile';
 import { getPosts } from '../lib/posts';
@@ -31,7 +31,7 @@ const schema = {
       <p>Senior Security Engineer at Netskope in Bengaluru, leading the fuzzing initiative. Previously product security at Citrix, and firmware and AI platform security at Intel.</p>
       <p class="links"><a href="/experience/">See my experience</a> <a href={profile.resume}>Resume (PDF)</a> <a href={`mailto:${profile.email}`}>Email me</a></p>
     </div>
-    <Fuzzer />
+    <Demos />
   </section>
 
   {posts.length > 0 && (

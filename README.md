@@ -31,6 +31,10 @@ Where a platform supports a canonical URL, set it to this site so search engines
 
 Jobs, skills and contact details are in `src/data/profile.ts`. To update the resume, replace `public/jafar-sarif-resume.pdf` (use a copy without your phone number).
 
+## Home page demos
+
+Each visit to the home page picks one of the simulations in `src/lib/demos/` at random. Add `?demo=` and an id (`json`, `firmware`, `timing`, `dns`, `injection`) to link to a specific one. To add another, follow the note at the top of `src/lib/demos/index.js`.
+
 ## Move to another host
 
 `npm run build` writes a plain static site to `dist/`, which works on any static host. Set the new address in `astro.config.mjs` so canonical links, the sitemap and RSS follow.

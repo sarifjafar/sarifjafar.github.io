@@ -1,12 +1,12 @@
 ---
 title: "How a coverage-guided fuzzer finds a bug in a JSON parser"
-description: "A walk through the toy fuzzer on my home page: how coverage feedback turns random mutations into an input that reaches a planted out-of-bounds read."
+description: "A walk through a toy fuzzer on my home page: how coverage feedback turns random mutations into an input that reaches a planted out-of-bounds read."
 date: 2026-12-22
 tags: [fuzzing, javascript]
 draft: true
 ---
 
-The [home page](/) of this site runs a small fuzzer in your browser. It attacks a JSON parser with one bug planted in it, and it usually finds that bug after a few thousand runs. This article explains how.
+One of the demos on this site's [home page](/?demo=json) is a small fuzzer that runs in your browser. It attacks a JSON parser with one bug planted in it, and it usually finds that bug after a few thousand runs. This article explains how.
 
 ## The target
 
