@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "new": "node scripts/new-post.mjs",
+    "publish": "node scripts/publish-post.mjs",
     "export": "node scripts/export-post.mjs"
   },
   "dependencies": {

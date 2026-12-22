@@ -12,7 +12,7 @@ npm run new -- "My article title"
 npm run dev                      # preview at http://localhost:4321, drafts included
 ```
 
-Articles are Markdown files in `src/content/writing/`. Put images in `public/images/` and use them as `![What it shows](/images/name.png)`. When it's ready, change `draft: true` to `draft: false`, commit and push. Drafts are left out of the published site, but the file is still readable in this public repository once pushed.
+Articles are Markdown files in `src/content/writing/`. Put images in `public/images/` and use them as `![What it shows](/images/name.png)`. When it's ready, run `npm run publish`. It takes the article out of draft, dates it today, checks that the site builds, then commits and pushes only that article and its images. If you have several drafts, or want to update a live article, add the file name: `npm run publish -- my-article-title`. Add `--dry-run` to check without publishing. Drafts are left out of the published site, but the file is still readable in this public repository once pushed.
 
 ## Cross-post it
 
