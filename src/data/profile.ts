@@ -34,9 +34,38 @@ export const focus = [
   },
 ];
 
+// The home page stack, top layer first. Each links to jobs on the Experience page, by `id`.
+export const layers: { name: string; hint: string; text: string; jobs: string[] }[] = [
+  {
+    name: 'AI systems', hint: 'Copilot, LLM workloads',
+    text: 'Pentested Citrix Copilot and other LLM workloads for prompt injection, data poisoning and insecure output handling. Assessed AI models and data pipelines for Intel Gaudi and Jaguar Shores.',
+    jobs: ['citrix', 'intel-research'],
+  },
+  {
+    name: 'Web apps and APIs', hint: 'OWASP Top 10',
+    text: 'Pentested web applications and APIs at Intel, mapped findings to the OWASP Top 10 and drove the fixes to closure.',
+    jobs: ['intel-firmware'],
+  },
+  {
+    name: 'Desktop clients and cloud', hint: 'Citrix Secure Access',
+    text: 'Pentested Citrix Secure Access across its Windows thick client, APIs and cloud services. Found and fixed high-severity vulnerabilities in cloud virtualization components.',
+    jobs: ['citrix'],
+  },
+  {
+    name: 'Network services', hint: 'NetScaler',
+    text: 'Built a coverage-guided fuzzing framework for the network-facing services of NetScaler, running continuously in CI/CD with automated crash triage.',
+    jobs: ['citrix'],
+  },
+  {
+    name: 'Server firmware', hint: 'Intel Xeon, OpenBMC',
+    text: 'Pentested Xeon platform firmware, including OpenBMC, secure firmware update and telemetry. Wrote custom firmware fuzzers with AFL++ and libFuzzer.',
+    jobs: ['intel-firmware'],
+  },
+];
+
 export const jobs = [
   {
-    role: 'Senior Security Engineer', company: 'Netskope', from: 'Sep 2026', to: 'Present',
+    id: 'netskope', role: 'Senior Security Engineer', company: 'Netskope', from: 'Sep 2026', to: 'Present',
     short: 'Leading the fuzzing initiative, and building and integrating security tooling.',
     points: [
       'Leading the fuzzing initiative to find vulnerabilities in Netskope products before release.',
@@ -45,7 +74,7 @@ export const jobs = [
     ],
   },
   {
-    role: 'Senior Product Security Engineer', company: 'Citrix R&D India', from: 'Aug 2025', to: 'Sep 2026',
+    id: 'citrix', role: 'Senior Product Security Engineer', company: 'Citrix R&D India', from: 'Aug 2025', to: 'Sep 2026',
     short: 'NetScaler fuzzing in CI/CD, LLM pentesting and AI agents for SAST triage.',
     points: [
       'Designed and built a coverage-guided fuzzing framework for the network-facing services of NetScaler (Citrix Gateway), running continuously in CI/CD with automated crash triage and reproducible PoCs.',
@@ -57,7 +86,7 @@ export const jobs = [
     ],
   },
   {
-    role: 'Security Research Engineer', company: 'Intel India', from: 'Oct 2023', to: 'Jul 2025',
+    id: 'intel-research', role: 'Security Research Engineer', company: 'Intel India', from: 'Oct 2023', to: 'Jul 2025',
     short: 'AI platform assessments, threat models and automation that cut assessment time by 40%.',
     points: [
       'Built Flask-based assessment automation deployed on Kubernetes that cut assessment time by 40%.',
@@ -68,7 +97,7 @@ export const jobs = [
     ],
   },
   {
-    role: 'Security Researcher', company: 'Intel India', from: 'Jul 2021', to: 'Sep 2023',
+    id: 'intel-firmware', role: 'Security Researcher', company: 'Intel India', from: 'Jul 2021', to: 'Sep 2023',
     short: 'Pentesting and fuzzing Xeon platform firmware, web applications and APIs.',
     points: [
       'Pentested Xeon platform firmware: OpenBMC, out-of-band manageability, secure firmware update, secure telemetry and RAS.',
@@ -78,7 +107,7 @@ export const jobs = [
     ],
   },
   {
-    role: 'Software Engineer Intern', company: 'McAfee', from: 'Jan 2017', to: 'Jul 2017',
+    id: 'mcafee', role: 'Software Engineer Intern', company: 'McAfee', from: 'Jan 2017', to: 'Jul 2017',
     short: 'Evil Twin Wi-Fi detection and Android app testing.',
     points: [
       'Built a module that detects Evil Twin access points on public Wi-Fi with 78% accuracy, using device fingerprinting.',

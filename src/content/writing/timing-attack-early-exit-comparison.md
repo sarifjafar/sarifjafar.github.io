@@ -6,9 +6,9 @@ tags: [timing-attacks, application-security]
 draft: false
 ---
 
-A lock with an 11-key code and 12 possible keys has about 743 billion combinations. The simulated attacker below usually opens it in around 5,000 guesses, because the lock takes slightly longer to reject a better guess.
+A lock with a 6-key code and 12 possible keys has about 3 million combinations. The simulated attacker below usually opens it in around 2,400 guesses, because the lock takes slightly longer to reject a better guess.
 
-[Run the timing attack](/?demo=timing)
+[Run the timing attack](/writing/timing-attack-early-exit-comparison/#demo)
 
 ## The leak
 
@@ -32,15 +32,15 @@ That difference lets the attacker solve one position at a time:
 2. The key that takes longest to be rejected is the right one.
 3. Fix that key and repeat for the second position.
 
-In the grid, each row is a position in the code and each column is a key. Darker squares are keys that currently look slower.
+In the demo, the six boxes are the code, and the bars show the average time for each of the 12 keys in the current position. As the measurements add up, one bar pulls ahead.
 
-This changes the size of the problem. Guessing the whole code means multiplying the options, 12 × 12 × 12 and so on for 11 positions. Guessing one position at a time means adding them.
+This changes the size of the problem. Guessing the whole code means multiplying the options, 12 × 12 × 12 and so on for 6 positions. Guessing one position at a time means adding them.
 
 ## Dealing with noise
 
 One measurement is not enough. In the demo, the random variation in each response is about as large as the time taken by one comparison, so a single slow answer means nothing.
 
-Averaging fixes that. The noise in an average shrinks with the square root of the number of samples, so 40 measurements per key cut it by a factor of about six. The attacker measures every key at least 40 times and moves on only when one is clearly ahead. That accounts for nearly all of the guesses: 12 keys, 40 samples and 10 positions make 4,800. The last position needs no timing, because the lock simply opens.
+Averaging fixes that. The noise in an average shrinks with the square root of the number of samples, so 40 measurements per key cut it by a factor of about six. The attacker measures every key at least 40 times and moves on only when one is clearly ahead. That accounts for nearly all of the guesses: 12 keys, 40 samples and 5 positions make 2,400. The last position needs no timing, because the lock simply opens.
 
 ## The fix
 

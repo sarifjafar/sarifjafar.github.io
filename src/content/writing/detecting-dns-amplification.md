@@ -8,9 +8,9 @@ draft: false
 
 In a DNS amplification attack, the victim is flooded with DNS responses. Each one can look perfectly normal. What gives the attack away is that nobody on the network asked for them.
 
-The demo below watches simulated traffic between 11 hosts and 12 DNS resolvers. At some point an attack starts against one of the hosts.
+The demo below watches simulated traffic between 6 hosts and 6 DNS resolvers. At some point an attack starts against one of the hosts.
 
-[Run the DNS monitor](/?demo=dns)
+[Run the DNS monitor](/writing/detecting-dns-amplification/#demo)
 
 ## How the attack works
 
@@ -40,13 +40,13 @@ function onResponse(id, host, resolver, bytes) {
 
 In real traffic the key would be the client address and port, the resolver address, the DNS transaction ID and the question being asked, not a single number.
 
-In the grid, each row is a host and each column is a resolver. Green squares are normal, paired traffic. A square turns red once that resolver has sent that host three responses it never asked for. When the attack begins, one whole row turns red, and that row is the victim.
+The demo shows two amounts for each host: data it asked for and data nobody asked for. Below them are the latest packets. A resolver is flagged for a host once it has sent that host three responses it never asked for. When all six resolvers are flagged for the same host, the demo marks that host as under attack.
 
 ## Why not flag the first one?
 
 Unpaired responses also happen on healthy networks. A packet can be duplicated, an answer can arrive after the monitor has stopped waiting, and a monitor that has just started will have missed some queries.
 
-The demo duplicates about one response in a hundred for this reason. Waiting for three from the same resolver removes most of the false alarms, and the pattern across resolvers removes the rest. One noisy resolver marks a single square, while an attack marks a row.
+The demo duplicates about one response in twenty for this reason. Waiting for three from the same resolver removes most of the false alarms, and the pattern across resolvers removes the rest. One noisy resolver earns a single flag, while an attack collects one from every resolver.
 
 A real monitor also has to forget. Queries that never get an answer must expire after a few seconds, or the table grows until the monitor itself becomes the problem.
 

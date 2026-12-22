@@ -1,4 +1,6 @@
 // A deliberately buggy JSON parser for the toy fuzzer.
+import { esc } from './shared.js';
+
 const STATES = ['value', 'object', 'key', 'key \\', 'key \\u', 'colon', 'string', 'string \\', 'number', 'word', 'after'];
 const CLASSES = ['{', '}', '[', ']', ':', ',', '"', '\\', '0-9', 'a-z', 'other', 'end'];
 const [VALUE, OBJECT, KEY, KEY_ESC, KEY_U, COLON, STRING, STR_ESC, NUMBER, WORD, AFTER] = STATES.keys();
@@ -18,7 +20,7 @@ function parse(s, hit) {
   const stack = [];
   for (let i = 0; i <= s.length; i++) {
     const c = s[i], k = classOf(c);
-    hit(state * CLASSES.length + k);
+    hit(state * CLASSES.length + k, state);
     if (k === END) {
       // The planted bug: a \u escape in a key reads four hex digits without a length check.
       if (state === KEY_U) return 'crash';
@@ -71,8 +73,20 @@ function parse(s, hit) {
   }
 }
 
+const visible = (c) => (c === ' ' ? '␣' : c);
+
 export const jsonTarget = {
-  rows: STATES, cols: CLASSES, parse, seedInput: ['1'],
+  parse, seedInput: ['1'],
   alphabet: [...'{}[]:,"\\0123456789abcdefnrtu -.'],
-  show: (input) => input.join(''),
+  tile: (c) => esc(visible(c)),
+  show: (input) => esc((input.length > 16 ? '…' : '') + input.slice(-16).map(visible).join('')),
+  // Parser states on the way to the bug, in order.
+  steps: [
+    [OBJECT, 'Opens an object <b>{</b>'],
+    [KEY, 'Starts a key <b>"</b>'],
+    [KEY_ESC, 'Starts an escape in the key <b>\\</b>'],
+    [KEY_U, 'Makes it a unicode escape <b>\\u</b>'],
+    ['crash', 'Crash: the input ends inside the escape and the parser reads past the end'],
+  ],
+  crashed: 'Crash. The text ended inside a \\u escape, before its four characters had arrived.',
 };

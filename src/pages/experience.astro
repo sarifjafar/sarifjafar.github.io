@@ -15,7 +15,7 @@ import { profile, jobs, education, skills, award } from '../data/profile';
   </section>
   <section class="band">
     {jobs.map((j) => (
-      <article>
+      <article id={j.id}>
         <p class="soft">{j.from} – {j.to}</p>
         <div>
           <h2>{j.role}</h2>

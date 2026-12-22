@@ -21,7 +21,7 @@ function parse(bytes, hit) {
   let state = MAGIC1, left = 0, records = 0;
   for (let i = 0; i <= bytes.length; i++) {
     const b = bytes[i];
-    hit(state * CLASSES.length + classOf(b));
+    hit(state * CLASSES.length + classOf(b), state);
     if (b === undefined) return state === DONE ? 'ok' : 'reject';
     switch (state) {
       case MAGIC1: if (b !== 0x55) return 'reject'; state = MAGIC2; break;
@@ -51,8 +51,21 @@ function parse(bytes, hit) {
   }
 }
 
+const hex = (b) => b.toString(16).padStart(2, '0');
+
 export const firmwareTarget = {
-  rows: STATES, cols: CLASSES, parse, seedInput: [0],
+  parse, seedInput: [0],
   alphabet: [0, 1, 2, 3, 4, 8, 0x0f, 0x10, 0x20, 0x3f, 0x41, 0x50, 0x55, 0x60, 0x7f, 0x80, 0x90, 0xc0, 0xfe, 0xff],
-  show: (input) => input.map((b) => b.toString(16).padStart(2, '0')).join(' '),
+  tile: hex,
+  show: (input) => (input.length > 7 ? '… ' : '') + input.slice(-7).map(hex).join(' '),
+  // Parser states on the way to the bug, in order.
+  steps: [
+    [MAGIC2, 'First magic byte: <b>55</b>'],
+    [VERSION, 'Second magic byte: <b>50</b>'],
+    [COUNT, 'Version accepted'],
+    [TYPE, 'Record count accepted'],
+    [SIG_LEN, 'Signature record reached'],
+    ['crash', 'Crash: a length of <b>0x80</b> or more is read as negative'],
+  ],
+  crashed: 'Crash. The signature length was read as a negative number and passed the size check.',
 };

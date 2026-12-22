@@ -10,7 +10,7 @@ Firmware update code reads a file it cannot trust yet. The signature that would 
 
 The demo below fuzzes a small update parser with one such bug planted in it. It usually crashes within a few thousand runs.
 
-[Run the firmware fuzzer](/?demo=firmware)
+[Run the firmware fuzzer](/writing/fuzzing-firmware-update-parser/#demo)
 
 ## The format
 
@@ -25,7 +25,7 @@ I made this format up for the demo, but the shape is common: a magic number, a s
 | Signature record | varies | type `02`, a length byte of 8 or less, then that many bytes |
 | Checksum | 1 byte | any value; the toy doesn't verify it |
 
-In the grid, each row is the field the parser is reading and each column is a range of byte values. A label such as `<40` means everything below hex 40 that has no earlier column of its own.
+The demo shows the bytes being tried, marks the one where the parser stopped, and lists how far any input has got on the way to the bug.
 
 ## The bug
 
@@ -56,9 +56,9 @@ The crash needs a valid header first. The shortest crashing input is six bytes:
 80      length, read as -128
 ```
 
-If any of the first five bytes is wrong, the parser gives up before it reaches the bug. Coverage feedback is what gets the fuzzer through. An input that starts with `55` reaches the second row, so it is kept and mutated. One that starts with `55 50` reaches the third. The header is solved one byte at a time instead of all at once.
+If any of the first five bytes is wrong, the parser gives up before it reaches the bug. Coverage feedback is what gets the fuzzer through. An input that starts with `55` reaches the second field, so it is kept and mutated. One that starts with `55 50` reaches the third. The header is solved one byte at a time instead of all at once.
 
-You can see this in the demo as the rows fill from the top down.
+You can see this in the demo as the steps are reached from the top down.
 
 ## The fix
 

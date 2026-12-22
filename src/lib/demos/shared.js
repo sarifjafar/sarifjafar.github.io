@@ -11,9 +11,10 @@ export function random(seed) {
   return { next, int, pick: (list) => list[int(list.length)] };
 }
 
-/** Shade 0 to 4 for a hit count, on a log scale. */
-export const shade = (n) => (n ? Math.min(4, 1 + Math.floor(Math.log10(n))) : 0);
+/** Text that is safe inside a demo's markup. Fuzz inputs contain quotes and may contain angle brackets. */
+export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// Special cell levels, next to shades 0 to 4.
-export const ALERT = 5;
-export const BLOCKED = 6;
+export const num = (n) => n.toLocaleString('en');
+
+/** The "what just happened" line under every view. */
+export const said = (text, crash) => `<p class="said${crash ? ' crash' : ''}">${text}</p>`;

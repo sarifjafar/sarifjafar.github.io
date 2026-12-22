@@ -2,11 +2,15 @@
 import { Image } from 'astro:assets';
 import photo from '../assets/profile.jpeg';
 import Base from '../layouts/Base.astro';
-import Demos from '../components/Demos.astro';
 import PostList from '../components/PostList.astro';
-import { profile, focus, jobs, projects } from '../data/profile';
+import { profile, focus, layers, jobs, projects } from '../data/profile';
 import { getPosts } from '../lib/posts';
 const posts = (await getPosts()).slice(0, 3);
+const job = (id: string) => {
+  const found = jobs.find((j) => j.id === id);
+  if (!found) throw new Error(`layers: there is no job called "${id}"`);
+  return found;
+};
 const schema = {
   '@type': 'ProfilePage',
   mainEntity: {
@@ -31,7 +35,18 @@ const schema = {
       <p>Senior Security Engineer at Netskope in Bengaluru, leading the fuzzing initiative. Previously product security at Citrix, and firmware and AI platform security at Intel.</p>
       <p class="links"><a href="/experience/">See my experience</a> <a href={profile.resume}>Resume (PDF)</a> <a href={`mailto:${profile.email}`}>Email me</a></p>
     </div>
-    <Demos />
+    <section class="layers" aria-labelledby="layers">
+      <h2 id="layers">Layers I’ve tested</h2>
+      {layers.map((l, n) => (
+        <details name="layers" open={n === 0}>
+          <summary><span><b>{l.name}</b><span class="soft small">{l.hint}</span></span></summary>
+          <div>
+            <p>{l.text}</p>
+            <p class="work">{l.jobs.map((id) => <a href={`/experience/#${id}`}>My work at {job(id).company.split(' ')[0]}</a>)}</p>
+          </div>
+        </details>
+      ))}
+    </section>
   </section>
 
   {posts.length > 0 && (
@@ -64,7 +79,7 @@ const schema = {
 </Base>
 
 <style>
-  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 5vw, 72px); align-items: center; padding-top: clamp(20px, 3vw, 44px); }
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 5vw, 72px); align-items: start; padding-top: clamp(20px, 3vw, 44px); }
   .hero h1 { font-size: clamp(1.9rem, 3.5vw, 2.7rem); }
   .me { display: block; width: 128px; border-radius: 50%; margin-bottom: 24px; }
   .hero > div > p:not(.links) { color: var(--soft); }
@@ -73,6 +88,21 @@ const schema = {
   .links a { min-height: 48px; display: inline-flex; align-items: center; font-weight: 650; }
   .links a:first-child { background: var(--accent); color: var(--on-accent); padding: 0 22px; text-decoration: none; }
   .links a:first-child:hover { filter: brightness(1.12); }
+  .layers h2 { font-size: 1.15rem; font-stretch: normal; margin-bottom: 12px; }
+  .layers details { position: relative; border: 1px solid var(--line); }
+  .layers details + details { margin-top: -1px; }
+  .layers details[open] { z-index: 1; border-color: var(--accent); background: var(--tint); }
+  .layers summary { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 18px; list-style: none; cursor: pointer; }
+  .layers summary::-webkit-details-marker { display: none; }
+  .layers summary:hover { background: var(--h0); }
+  .layers summary:focus-visible { outline-offset: -3px; }
+  .layers summary > span { display: flex; flex: 1; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; line-height: 1.4; }
+  .layers summary::after { content: '+'; content: '+' / ''; width: 1em; text-align: center; font-size: 1.3rem; color: var(--accent); }
+  .layers [open] summary::after { content: '−'; content: '−' / ''; }
+  .layers [open] b { color: var(--accent); }
+  .layers details > div { padding: 2px 18px 12px; }
+  .layers .work { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .layers details a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
   .focus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 6vw, 88px); }
   .focus.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; }
   .focus p { margin-top: 10px; }

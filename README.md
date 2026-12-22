@@ -31,9 +31,9 @@ Where a platform supports a canonical URL, set it to this site so search engines
 
 Jobs, skills and contact details are in `src/data/profile.ts`. To update the resume, replace `public/jafar-sarif-resume.pdf` (use a copy without your phone number).
 
-## Home page demos
+## Article demos
 
-Each visit to the home page picks one of the simulations in `src/lib/demos/` at random. Add `?demo=` and an id (`json`, `firmware`, `timing`, `dns`, `injection`) to link to a specific one. To put one inside an article, give a link like `[Try the fuzzer](/?demo=json)` a paragraph of its own. It turns into the live demo here, and stays a link in exports. To add another, follow the note at the top of `src/lib/demos/index.js`.
+The simulations in `src/lib/demos/` each belong to one article. To put one in its article, give a link like `[Try the fuzzer](/writing/toy-coverage-guided-fuzzer/#demo)` a paragraph of its own. It turns into the live demo there, and stays a link in exports. To add another, follow the note at the top of `src/lib/demos/index.js`.
 
 ## Move to another host
 

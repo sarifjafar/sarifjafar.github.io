@@ -8,11 +8,11 @@ draft: false
 
 This page runs a small fuzzer in your browser. It attacks a JSON parser with one bug planted in it, and it usually finds that bug after a few thousand runs. This article explains how.
 
-[Run the JSON fuzzer](/?demo=json)
+[Run the JSON fuzzer](/writing/toy-coverage-guided-fuzzer/#demo)
 
 ## The target
 
-The parser is a state machine. It reads one character at a time, and what it does next depends on its current state. Each row in the grid is a state and each column is a type of character, so a filled square means some input reached that combination.
+The parser is a state machine. It reads one character at a time, and what it does next depends on its current state. The fuzzer records which types of character each state has met, and the demo lists the states on the way to the bug.
 
 The planted bug is in how the parser handles `\u` escapes inside object keys: it assumes four hex digits follow, and never checks that the input is long enough.
 
@@ -39,8 +39,8 @@ A coverage-guided fuzzer keeps any input that reaches something new, and builds 
 ```js
 const input = mutate(pick(corpus));
 let fresh = false;
-const result = parse(input, (square) => {
-  if (!hits[square]++) fresh = true;
+const result = parse(input, (pair) => {   // a state and a type of character
+  if (!seen.has(pair)) { seen.add(pair); fresh = true; }
 });
 if (result === 'crash') report(input);
 else if (fresh) corpus.push(input);
@@ -48,7 +48,7 @@ else if (fresh) corpus.push(input);
 
 Now the four characters no longer have to arrive together. `{` reaches a new state, so it is saved. A mutation of it adds `"`, which is also saved. Each step is a small guess made from the last success.
 
-You can watch this in the grid. Rows near the start of the format fill in first, and a new row often opens up as soon as one input gets into it.
+You can watch this in the demo. The steps are reached from the top down, and each shows the input that first got there.
 
 ## What real fuzzers add
 

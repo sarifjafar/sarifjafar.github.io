@@ -1,0 +1,177 @@
+---
+import { demos } from '../lib/demos/index.js';
+interface Props { id: string }
+const d = demos.find((x) => x.id === Astro.props.id)!;
+// The first frame is drawn at build time, part-finished.
+const sim = d.create(7);
+for (let i = 0; i < d.part; i++) (sim.advance ?? sim.step)();
+---
+<figure class="demo" id="demo" data-id={d.id}>
+  <p class="name">{d.title}</p>
+  <p class="intro">{d.intro}</p>
+  <div class="view" set:html={sim.html()}></div>
+  <div class="controls">
+    <button data-part="run" type="button" hidden>Pause</button>
+    <button data-part="step" type="button" hidden>Step</button>
+  </div>
+  <figcaption class="stats" data-part="stats">{sim.stats()}</figcaption>
+</figure>
+
+{/* Global, because the views are drawn as strings and get no scoping attributes. */}
+<style is:global>
+  .demo { margin: 0; font-size: 16px; line-height: 1.45; text-align: left; }
+  .demo p, .demo dl, .demo dd { margin: 0; }
+  .demo .name { font-size: 1.15rem; font-weight: 720; line-height: 1.2; }
+  .demo .intro { margin: 6px 0 12px; min-height: 2.9em; }
+  .demo .view ul, .demo .view ol { list-style: none; margin: 0; padding: 0; }
+  .demo .view li + li { margin: 0; }
+  .demo .view .label { font-size: 14px; color: var(--soft); margin: 10px 0 4px; }
+  .demo .view .label:first-child { margin-top: 0; }
+  .demo .view .said { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); background: var(--tint); height: calc(3 * 1.45em + 22px); overflow: hidden; }
+  .demo .view .said.crash { color: var(--crash); font-weight: 700; }
+  .demo .view i, .demo .view em { font-style: normal; }
+  /* fuzzers */
+  .demo .tiles { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; height: 110px; overflow: hidden; font: 16px var(--mono); }
+  .demo .tiles i { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 26px; height: 34px; padding: 0 3px; border: 1px solid var(--line); white-space: pre; }
+  .demo .tiles small { font: 14px 'Archivo Variable', sans-serif; color: var(--soft); }
+  .demo .tiles .unread { opacity: .45; }
+  .demo .tiles .at { border: 2px solid var(--ink); font-weight: 700; padding: 0 6px; }
+  .demo .tiles .at small { color: inherit; }
+  .demo .tiles .at.crash { border-color: var(--crash); color: var(--crash); }
+  .demo .view .steps { list-style: decimal; padding-left: 1.5em; }
+  .demo .view .steps li { margin-top: 4px; color: var(--soft); }
+  .demo .view .steps li.done { color: var(--ink); }
+  .demo .view .steps li.crash { color: var(--crash); }
+  .demo .steps b { font-family: var(--mono); white-space: pre; }
+  .demo .steps span { display: block; height: 1.45em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 400; color: var(--soft); }
+  .demo .steps .done span { color: var(--accent); }
+  /* timing */
+  .demo .slots { display: flex; justify-content: center; gap: 6px; }
+  .demo .slots b { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; max-width: 60px; height: 58px; border: 1px solid var(--line); font: 700 22px/1.2 var(--mono); }
+  .demo .slots small { font: 14px/1.2 'Archivo Variable', sans-serif; height: 1.2em; }
+  .demo .slots .done { border-color: var(--accent); color: var(--accent); }
+  .demo .slots .now { border: 2px solid var(--ink); }
+  .demo .slots .crash { border: 2px solid var(--crash); color: var(--crash); }
+  .demo .view .keys + .said, .demo .view .keys { margin-top: 8px; }
+  .demo .view .label:has(+ .keys) { min-height: 2.9em; }
+  .demo .keys li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) 7.6em; align-items: center; gap: 8px; height: 20px; font-size: 14px; }
+  .demo .keys b { font-family: var(--mono); text-align: center; }
+  .demo .keys span, .demo .hosts .track { display: block; height: 12px; background: var(--h0); }
+  .demo .keys i, .demo .hosts i { display: block; height: 100%; background: var(--h2); }
+  .demo .keys em { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .demo .keys .out { font-weight: 700; }
+  .demo .keys .out i { background: var(--h4); }
+  /* dns */
+  .demo .view .hosts li { display: grid; grid-template-columns: 6.4rem minmax(0, 1fr) 3.4rem; align-items: center; column-gap: 8px; padding: 3px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; }
+  .demo .hosts p { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
+  .demo .hosts p b { font-family: var(--mono); }
+  .demo .hosts p em { font-weight: 700; }
+  .demo .hosts .track + span { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .demo .hosts .crash p { color: var(--crash); }
+  .demo .hosts .crash i { background: var(--crash); }
+  @media (min-width: 520px) {
+    .demo .tiles { height: 72px; }
+    .demo .view .hosts li { grid-template-columns: 7.5rem 6.4rem minmax(0, 1fr) 3.4rem; }
+    .demo .hosts p { grid-column: 1; grid-row: span 2; display: block; }
+    .demo .hosts p b, .demo .hosts p em { display: block; height: 20px; }
+  }
+  .demo .view .log li { font-size: 14px; line-height: 20px; height: 20px; overflow: hidden; }
+  .demo .log .odd { font-weight: 700; }
+  /* injection */
+  .demo .flow > div { border: 2px solid var(--line); padding: 6px 12px; }
+  .demo .flow > div + div { margin-top: 16px; position: relative; }
+  .demo .flow > div + div::before { content: '↓'; position: absolute; left: 14px; top: -19px; line-height: 18px; color: var(--soft); }
+  .demo .flow dt { font-size: 14px; color: var(--soft); }
+  .demo .flow dd { height: 1.45em; overflow: hidden; white-space: nowrap; }
+  .demo .flow em { font-size: 14px; color: var(--soft); margin-left: 6px; }
+  .demo .flow .text { height: calc(4 * 1.45em); white-space: pre-line; overflow-wrap: anywhere; }
+  .demo .flow .outcome { font-size: 1.25rem; font-weight: 750; }
+  .demo .flow > .crash { border-color: var(--crash); }
+  .demo .flow .crash .outcome, .demo .log .hijacked b { color: var(--crash); }
+  .demo .flow > .held { border-color: var(--accent); }
+  .demo .flow .held .outcome { color: var(--accent); }
+
+  .demo .controls { display: flex; gap: 8px; margin-top: 8px; }
+  .demo button { border: 0; background: transparent; color: var(--accent); font: 650 1rem 'Archivo Variable', sans-serif; cursor: pointer; }
+  .demo .controls button { min-height: 44px; min-width: 6rem; padding: 0 16px; border: 1px solid var(--line); background: var(--tint); }
+  .demo .controls button:hover { background: var(--h0); }
+  .demo .controls button[hidden] { display: none; }
+  .demo figcaption { color: var(--soft); margin-top: 8px; font-size: .92rem; min-height: 1.45em; font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) {
+    .demo .intro { min-height: 4.35em; }
+    .demo .view .log li { height: 40px; }
+  }
+  @media (min-width: 1000px) { .demo .view .said { height: calc(2 * 1.45em + 22px); } }
+  @media (max-width: 379px) { .demo .view .said { height: calc(4 * 1.45em + 22px); } }
+  @media print { .demo { display: none; } }
+</style>
+
+<script>
+  import { demos } from '../lib/demos/index.js';
+  for (const root of document.querySelectorAll<HTMLElement>('.demo')) {
+    const $ = (part: string) => root.querySelector<HTMLElement>(`[data-part=${part}]`)!;
+    const run = $('run') as HTMLButtonElement, step = $('step') as HTMLButtonElement;
+    const seed = () => Math.floor(Math.random() * 2 ** 32);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const demo = demos.find((d) => d.id === root.dataset.id)!;
+    const view = root.querySelector<HTMLElement>('.view')!;
+    let sim: any, shown = '';
+    let running = false, visible = false, frame = 0, last = 0, drawn = 0, owed = 0, hold = 0;
+
+    const draw = () => {
+      const html = sim.html();
+      if (html !== shown) view.innerHTML = shown = html;
+      $('stats').textContent = sim.stats();
+      run.textContent = sim.end()?.button ?? (running ? 'Pause' : 'Run');
+      step.hidden = !!sim.end();
+    };
+    const loop = (now: number) => {
+      frame = 0;
+      if (!running || !visible) return;
+      // Same speed at any frame rate; a long pause doesn't cause a burst.
+      const passed = Math.min(now - last, 250);
+      last = now;
+      if (hold > 0) hold -= passed;
+      else {
+        owed += (passed / 1000) * demo.rate;
+        while (owed >= 1 && !sim.end()) {
+          owed--;
+          // A step can ask for a moment to be read before the run goes on.
+          if ((hold = sim.step() ?? 0)) owed = 0;
+        }
+      }
+      if (sim.end()) running = false;
+      if (!running || now - drawn > 60) { drawn = now; draw(); }
+      if (running) frame = requestAnimationFrame(loop);
+    };
+    const wake = () => {
+      if (running && visible && !frame) { last = performance.now(); frame = requestAnimationFrame(loop); }
+    };
+    const advance = () => (sim.advance ?? sim.step)();
+    const start = (mode?: boolean, go = true) => {
+      sim = demo.create(seed(), mode);
+      owed = hold = 0;
+      // With reduced motion, show a part-finished run and wait for the button.
+      if (!go) for (let i = 0; i < demo.part && !sim.end(); i++) advance();
+      else hold = sim.step() ?? 0;
+      running = go && !sim.end();
+      draw();
+      wake();
+    };
+    run.hidden = false;
+    step.hidden = false;
+    run.addEventListener('click', () => {
+      const end = sim.end();
+      if (end) start(end.mode);
+      else { running = !running; draw(); wake(); }
+    });
+    step.addEventListener('click', () => {
+      running = false;
+      hold = 0;
+      advance();
+      draw();
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(root);
+    start(undefined, !still);
+  }
+</script>
