@@ -3,7 +3,7 @@ title: "Fuzzing a firmware update parser: a signed length byte"
 description: "A toy fuzzer finds a signature length bug in a firmware update image. Why the bounds check looks right, why it fails, and how to fix it."
 date: 2026-12-22
 tags: [fuzzing, firmware]
-draft: true
+draft: false
 ---
 
 Firmware update code reads a file it cannot trust yet. The signature that would prove where the image came from is inside the image, so some parsing has to happen before any verification. A memory bug in that parsing can be reached by anyone who can supply a file.

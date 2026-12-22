@@ -3,7 +3,7 @@ title: "How a timing attack recovers a secret one key at a time"
 description: "A comparison that stops at the first wrong key leaks how much of a guess was right. A live demo of the attack, and the constant-time fix that stops it."
 date: 2026-12-22
 tags: [timing-attacks, application-security]
-draft: true
+draft: false
 ---
 
 A lock with an 11-key code and 12 possible keys has about 743 billion combinations. The simulated attacker below usually opens it in around 5,000 guesses, because the lock takes slightly longer to reject a better guess.

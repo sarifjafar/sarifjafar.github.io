@@ -3,7 +3,7 @@ title: "Detecting DNS amplification by pairing queries with responses"
 description: "In a DNS amplification attack, the victim receives answers to questions it never asked. A live demo of how pairing each response with its query reveals the target."
 date: 2026-12-22
 tags: [network-security, dns]
-draft: true
+draft: false
 ---
 
 In a DNS amplification attack, the victim is flooded with DNS responses. Each one can look perfectly normal. What gives the attack away is that nobody on the network asked for them.
