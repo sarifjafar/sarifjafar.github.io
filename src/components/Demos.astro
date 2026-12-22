@@ -1,13 +1,17 @@
 ---
 import { demos } from '../lib/demos/index.js';
+// Every demo with a random pick and a "next" button, or just the one named by `only`.
+interface Props { only?: string }
+const { only } = Astro.props;
+const list = only ? demos.filter((d) => d.id === only) : demos;
 // A first frame drawn at build time, for visitors without JavaScript.
-const first = demos[0].create(7);
+const first = list[0].create(7);
 for (let i = 0; i < 40; i++) first.step();
 ---
-<figure id="demos">
-  {demos.map((d, n) => (
-    <section data-demo={d.id} hidden={n > 0}>
-      <h2>{d.title}</h2>
+<figure class="demo" data-id={list[0].id} data-single={only ? '' : undefined}>
+  {list.map((d, n) => (
+    <div data-demo={d.id} hidden={n > 0}>
+      <p class="name">{d.title}</p>
       <div class:list={["map", { long: d.cols.some((c) => c.length > 2) }]} aria-hidden="true">
         <span></span>
         {d.cols.map((c) => <b>{c}</b>)}
@@ -18,37 +22,39 @@ for (let i = 0; i < 40; i++) first.step();
           </>
         ))}
       </div>
-    </section>
+    </div>
   ))}
   <div class="bar">
-    <output aria-live="off"><span id="demo-label">{first.status().label}</span> <code id="demo-text">{first.status().text}</code></output>
-    <button id="demo-run" type="button" hidden>Pause</button>
+    <output aria-live="off"><span data-part="label">{first.status().label}</span> <code data-part="text">{first.status().text}</code></output>
+    <button data-part="run" type="button" hidden>Pause</button>
   </div>
   <figcaption>
-    {demos.map((d, n) => <p data-caption={d.id} hidden={n > 0}>{d.caption}</p>)}
-    <div class="foot"><span id="demo-stats">{first.stats()}</span><button id="demo-next" type="button" hidden>Show another demo</button></div>
+    {list.map((d, n) => <p data-caption={d.id} hidden={n > 0}>{d.caption}</p>)}
+    <div class="foot"><span data-part="stats">{first.stats()}</span><button data-part="next" type="button" hidden>Show another demo</button></div>
   </figcaption>
 </figure>
 
 {/* Runs before first paint, so the page never flashes one demo and then swaps to another. */}
-<script is:inline define:vars={{ ids: demos.map((d) => d.id) }}>
-  {
-    const asked = new URLSearchParams(location.search).get('demo');
-    let last = null;
-    try { last = localStorage.getItem('demo'); } catch {}
-    const others = ids.filter((id) => id !== last);
-    const id = ids.includes(asked) ? asked : others[Math.floor(Math.random() * others.length)];
-    const root = document.getElementById('demos');
-    root.dataset.id = id;
-    for (const el of root.querySelectorAll('[data-demo], [data-caption]')) el.hidden = (el.dataset.demo ?? el.dataset.caption) !== id;
-    for (const el of root.querySelectorAll('i')) el.dataset.level = 0;
-    for (const x of ['label', 'text', 'stats']) document.getElementById(`demo-${x}`).textContent = '';
-  }
-</script>
+{!only && (
+  <script is:inline define:vars={{ ids: demos.map((d) => d.id) }}>
+    {
+      const asked = new URLSearchParams(location.search).get('demo');
+      let last = null;
+      try { last = localStorage.getItem('demo'); } catch {}
+      const others = ids.filter((id) => id !== last);
+      const id = ids.includes(asked) ? asked : others[Math.floor(Math.random() * others.length)];
+      const root = document.querySelector('.demo');
+      root.dataset.id = id;
+      for (const el of root.querySelectorAll('[data-demo], [data-caption]')) el.hidden = (el.dataset.demo ?? el.dataset.caption) !== id;
+      for (const el of root.querySelectorAll('i')) el.dataset.level = 0;
+      for (const x of ['label', 'text', 'stats']) root.querySelector(`[data-part=${x}]`).textContent = '';
+    }
+  </script>
+)}
 
 <style>
   figure { margin: 0; }
-  h2 { font-size: 1.15rem; margin-bottom: 14px; }
+  .name { font-size: 1.15rem; font-weight: 720; line-height: 1.2; margin: 0 0 14px; }
   .map { display: grid; grid-template-columns: 4.8rem repeat(12, minmax(0, 1fr)); gap: 3px; font-size: 13px; line-height: 1; }
   .map b { font: 13px/1 var(--mono); text-align: center; align-self: end; padding-bottom: 5px; white-space: pre; }
   .map .row { text-align: left; align-self: center; padding: 0; }
@@ -63,12 +69,12 @@ for (let i = 0; i < 40; i++) first.step();
   output { flex: 1; padding: 12px 16px; white-space: nowrap; overflow: hidden; }
   output span { color: var(--soft); margin-right: 10px; }
   .alert output span { color: var(--crash); font-weight: 700; }
-  code { white-space: pre; font-size: .95rem; }
+  .bar output code { padding: 0; background: none; white-space: pre; font-size: .95rem; }
   button { border: 0; background: transparent; color: var(--accent); font: 650 1rem 'Archivo Variable', sans-serif; cursor: pointer; }
   .bar button { padding: 0 18px; margin: 4px; flex: none; }
   .bar button:hover { background: var(--h0); }
   figcaption { color: var(--soft); margin-top: 12px; font-size: .92rem; line-height: 1.45; }
-  figcaption p { min-height: 2.9em; }
+  figcaption p { margin: 0; min-height: 2.9em; }
   @media (max-width: 1100px) { figcaption p { min-height: 4.35em; } }
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 20px; font-variant-numeric: tabular-nums; }
   .foot button { min-height: 44px; padding: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
@@ -83,15 +89,15 @@ for (let i = 0; i < 40; i++) first.step();
 
 <script>
   import { demos } from '../lib/demos/index.js';
-  const root = document.getElementById('demos');
-  if (root) {
-    const $ = (id: string) => document.getElementById(`demo-${id}`)!;
+  for (const root of document.querySelectorAll<HTMLElement>('.demo')) {
+    const $ = (part: string) => root.querySelector<HTMLElement>(`[data-part=${part}]`)!;
+    const single = 'single' in root.dataset;
     const run = $('run') as HTMLButtonElement, next = $('next') as HTMLButtonElement;
     const seed = () => Math.floor(Math.random() * 2 ** 32);
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let demo = demos.find((d) => d.id === root.dataset.id) ?? demos[0];
     let sim: any, cells: HTMLElement[] = [];
-    let running = false, visible = true, frame = 0, last = 0, drawn = 0, owed = 0;
+    let running = false, visible = false, frame = 0, last = 0, drawn = 0, owed = 0;
 
     const draw = () => {
       cells.forEach((c, i) => {
@@ -133,11 +139,12 @@ for (let i = 0; i < 40; i++) first.step();
       demo = d;
       for (const el of root.querySelectorAll<HTMLElement>('[data-demo], [data-caption]')) el.hidden = (el.dataset.demo ?? el.dataset.caption) !== d.id;
       cells = [...root.querySelectorAll<HTMLElement>(`[data-demo="${d.id}"] i`)];
-      try { localStorage.setItem('demo', d.id); } catch {}
+      if (!single) try { localStorage.setItem('demo', d.id); } catch {}
       start(undefined, !still);
     };
 
-    run.hidden = next.hidden = false;
+    run.hidden = false;
+    next.hidden = single;
     run.addEventListener('click', () => {
       const end = sim.end();
       if (end) start(end.mode);

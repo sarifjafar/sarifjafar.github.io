@@ -33,7 +33,7 @@ Jobs, skills and contact details are in `src/data/profile.ts`. To update the res
 
 ## Home page demos
 
-Each visit to the home page picks one of the simulations in `src/lib/demos/` at random. Add `?demo=` and an id (`json`, `firmware`, `timing`, `dns`, `injection`) to link to a specific one. To add another, follow the note at the top of `src/lib/demos/index.js`.
+Each visit to the home page picks one of the simulations in `src/lib/demos/` at random. Add `?demo=` and an id (`json`, `firmware`, `timing`, `dns`, `injection`) to link to a specific one. To put one inside an article, give a link like `[Try the fuzzer](/?demo=json)` a paragraph of its own. It turns into the live demo here, and stays a link in exports. To add another, follow the note at the top of `src/lib/demos/index.js`.
 
 ## Move to another host
 

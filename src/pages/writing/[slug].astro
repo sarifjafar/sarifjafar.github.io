@@ -2,6 +2,8 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getPosts, formatDate, readingTime } from '../../lib/posts';
+import Demos from '../../components/Demos.astro';
+import { demos } from '../../lib/demos/index.js';
 import { profile } from '../../data/profile';
 export async function getStaticPaths() {
   return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
@@ -10,6 +12,10 @@ const { post } = Astro.props;
 const { title, description, date, updated, tags, draft } = post.data;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
+// A paragraph that is only a link to a home page demo, such as [Try it](/?demo=json), becomes that
+// demo. It stays a plain link in RSS readers, in exports and without JavaScript.
+const embeds = [...(post.body ?? '').matchAll(/^\[[^\]]+\]\(\/\?demo=([a-z]+)\)\s*$/gm)].map((m) => m[1]);
+for (const id of embeds) if (!demos.some((d) => d.id === id)) throw new Error(`${post.id}: there is no demo called "${id}"`);
 const url = new URL(`/writing/${post.id}/`, Astro.site).href;
 const image = `/og/${post.id}.png`;
 const schema = {
@@ -34,7 +40,22 @@ const schema = {
       </p>
     </header>
     <div class="band body">
-      <div class="prose"><Content /></div>
+      <div class="prose">
+        <Content />
+        {embeds.map((id) => <template data-embed><Demos only={id} /></template>)}
+        {embeds.length > 0 && (
+          <script is:inline>
+            {
+              const links = [...document.querySelectorAll('.prose > p > a[href^="/?demo="]:only-child')]
+                .filter((a) => a.parentElement.textContent.trim() === a.textContent.trim());
+              document.querySelectorAll('template[data-embed]').forEach((t, i) => {
+                links[i]?.parentElement.replaceWith(t.content);
+                t.remove();
+              });
+            }
+          </script>
+        )}
+      </div>
       {toc.length > 1 && (
         <nav class="toc noprint" aria-label="In this article">
           <strong>In this article</strong>
