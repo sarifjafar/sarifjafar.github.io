@@ -2,13 +2,20 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getPosts, formatDate, readingTime } from '../../lib/posts';
+import PostList from '../../components/PostList.astro';
 import Demos from '../../components/Demos.astro';
 import { demos } from '../../lib/demos/index.js';
 import { profile } from '../../data/profile';
 export async function getStaticPaths() {
-  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const posts = await getPosts();
+  return posts.map((post) => {
+    // Two more to read: articles sharing the most tags first, then the newest.
+    const shared = (p: (typeof posts)[number]) => p.data.tags.filter((t) => post.data.tags.includes(t)).length;
+    const more = posts.filter((p) => p.id !== post.id).sort((a, b) => shared(b) - shared(a)).slice(0, 2);
+    return { params: { slug: post.id }, props: { post, more } };
+  });
 }
-const { post } = Astro.props;
+const { post, more } = Astro.props;
 const { title, description, date, updated, tags, draft } = post.data;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
@@ -65,6 +72,12 @@ const schema = {
       <div class="tags">{tags.map((t) => <a href={`/writing/tag/${t}/`}>{t}</a>)}</div>
     </div>
   </article>
+  {more.length > 0 && (
+    <section class="band noprint" style="padding-top:0">
+      <h2 style="margin-bottom:24px">More articles</h2>
+      <PostList posts={more} heading="h3" />
+    </section>
+  )}
 </Base>
 
 <style>

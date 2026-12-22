@@ -1,12 +1,12 @@
 ---
 title: "How a coverage-guided fuzzer finds a bug in a JSON parser"
-description: "A walk through a toy fuzzer you can run in the page: how coverage feedback turns random mutations into inputs that reach planted memory bugs."
+description: "A walk through a toy fuzzer you can run in the page: how coverage feedback turns random mutations into an input that reaches a planted out-of-bounds read."
 date: 2026-12-22
 tags: [fuzzing, javascript]
 draft: true
 ---
 
-This page runs a small fuzzer in your browser. It attacks a JSON parser with one bug planted in it, and it usually finds that bug after a few thousand runs. This article explains how, then points the same fuzzer at a binary format.
+This page runs a small fuzzer in your browser. It attacks a JSON parser with one bug planted in it, and it usually finds that bug after a few thousand runs. This article explains how.
 
 [Run the JSON fuzzer](/?demo=json)
 
@@ -49,23 +49,6 @@ else if (fresh) corpus.push(input);
 Now the four characters no longer have to arrive together. `{` reaches a new state, so it is saved. A mutation of it adds `"`, which is also saved. Each step is a small guess made from the last success.
 
 You can watch this in the grid. Rows near the start of the format fill in first, and a new row often opens up as soon as one input gets into it.
-
-## The same fuzzer on a binary format
-
-Nothing in that loop knows about JSON. Swap the parser and the set of bytes to mutate with, and it works on something like a firmware update image:
-
-[Run the firmware fuzzer](/?demo=firmware)
-
-This made-up format starts with the bytes `55 50` ("UP"), then a version, a record count and a list of records. The last record is a signature with its own length byte, and that is where the bug is:
-
-```c
-int8_t len = read_byte(p);
-if (len > SIG_MAX)      /* bug: 0x80 and up are negative, so they pass */
-  return ERR_TOO_LONG;
-memcpy(sig, p, len);    /* and become a huge size here */
-```
-
-The check looks right, and it does reject lengths that are a little too long. It fails only when the length byte is `0x80` or more, in an image whose header is valid enough to get that far. Coverage gets the fuzzer through the header one byte at a time.
 
 ## What real fuzzers add
 

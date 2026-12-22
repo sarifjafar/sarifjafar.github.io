@@ -1,9 +1,11 @@
 ---
 import { demos } from '../lib/demos/index.js';
+import { getPosts } from '../lib/posts';
 // Every demo with a random pick and a "next" button, or just the one named by `only`.
 interface Props { only?: string }
 const { only } = Astro.props;
 const list = only ? demos.filter((d) => d.id === only) : demos;
+const published = new Set(only ? [] : (await getPosts()).map((p) => p.id));
 // A first frame drawn at build time, for visitors without JavaScript.
 const first = list[0].create(7);
 for (let i = 0; i < 40; i++) first.step();
@@ -29,7 +31,7 @@ for (let i = 0; i < 40; i++) first.step();
     <button data-part="run" type="button" hidden>Pause</button>
   </div>
   <figcaption>
-    {list.map((d, n) => <p data-caption={d.id} hidden={n > 0}>{d.caption}</p>)}
+    {list.map((d, n) => <p data-caption={d.id} hidden={n > 0}>{d.caption}{published.has(d.article) && <> <a href={`/writing/${d.article}/`}>Read how it works</a></>}</p>)}
     <div class="foot"><span data-part="stats">{first.stats()}</span><button data-part="next" type="button" hidden>Show another demo</button></div>
   </figcaption>
 </figure>
@@ -74,8 +76,7 @@ for (let i = 0; i < 40; i++) first.step();
   .bar button { padding: 0 18px; margin: 4px; flex: none; }
   .bar button:hover { background: var(--h0); }
   figcaption { color: var(--soft); margin-top: 12px; font-size: .92rem; line-height: 1.45; }
-  figcaption p { margin: 0; min-height: 2.9em; }
-  @media (max-width: 1100px) { figcaption p { min-height: 4.35em; } }
+  figcaption p { margin: 0; min-height: 4.35em; }
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 20px; font-variant-numeric: tabular-nums; }
   .foot button { min-height: 44px; padding: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
   .foot button:hover { text-decoration-thickness: 2px; }
