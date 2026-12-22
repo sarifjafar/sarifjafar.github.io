@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/posts';
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+<Base title="Writing on fuzzing and security engineering | Jafar Sarif" description="Technical articles by Jafar Sarif on fuzzing, AI security, vulnerability research and security automation.">
+  <section class="band top" style="padding-top:28px">
+    <h1>Writing</h1>
+    <p style="margin-top:16px;font-size:1.15rem">Technical articles on fuzzing, AI security, vulnerability research and security automation.</p>
+  </section>
+  <section class="band">
+    {posts.length ? (
+      <>
+        <nav class="tags" aria-label="Topics" style="margin-bottom:20px">{tags.map((t) => <a href={`/writing/tag/${t}/`}>{t}</a>)}</nav>
+        <PostList posts={posts} />
+      </>
+    ) : <p>The first article is being written. Follow the <a href="/rss.xml">RSS feed</a> to get it when it’s out.</p>}
+  </section>
+</Base>

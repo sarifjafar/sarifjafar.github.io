@@ -1,0 +1,79 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatDate, readingTime } from '../../lib/posts';
+import { profile } from '../../data/profile';
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { title, description, date, updated, tags, draft } = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const url = new URL(`/writing/${post.id}/`, Astro.site).href;
+const image = `/og/${post.id}.png`;
+const schema = {
+  '@type': 'BlogPosting',
+  headline: title, description, url, mainEntityOfPage: url,
+  image: new URL(image, Astro.site).href,
+  datePublished: date.toISOString(),
+  dateModified: (updated ?? date).toISOString(),
+  keywords: tags,
+  author: { '@type': 'Person', name: profile.name, url: Astro.site!.href, sameAs: [profile.linkedin, profile.github] },
+};
+---
+<Base title={`${title} | Jafar Sarif`} description={description} image={image} type="article" schema={schema} published={date} modified={updated} noindex={draft}>
+  <article>
+    <header class="band top">
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <p class="small">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>, {readingTime(post.body)} min read
+        {updated && <>, updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></>}
+        {draft && <strong> (draft, only visible locally)</strong>}
+      </p>
+    </header>
+    <div class="band body">
+      <div class="prose"><Content /></div>
+      {toc.length > 1 && (
+        <nav class="toc noprint" aria-label="In this article">
+          <strong>In this article</strong>
+          {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
+        </nav>
+      )}
+      <div class="tags">{tags.map((t) => <a href={`/writing/tag/${t}/`}>{t}</a>)}</div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  header.band { padding-top: 28px; }
+  h1 { max-width: 22em; }
+  .lede { font-size: 1.2rem; max-width: 42rem; margin: 18px 0; }
+  .body { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 15rem); justify-content: space-between; gap: 40px; }
+  .toc { position: sticky; top: 24px; align-self: start; display: grid; gap: 4px; font-size: .95rem; line-height: 1.35; }
+  .toc a { padding-block: 6px; color: var(--soft); text-decoration: none; }
+  .toc a:hover { color: var(--link); text-decoration: underline; }
+  .tags { grid-column: 1; }
+  @media (max-width: 960px) {
+    .body { grid-template-columns: minmax(0, 42rem); }
+    .toc { position: static; order: -1; background: var(--tint); padding: 18px 20px; }
+  }
+</style>
+
+<script>
+  for (const pre of document.querySelectorAll('.prose pre')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'code';
+    pre.replaceWith(wrap);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.textContent ?? ''); btn.textContent = 'Copied'; }
+      catch { btn.textContent = 'Copy failed'; }
+      setTimeout(() => (btn.textContent = 'Copy'), 1500);
+    });
+    wrap.append(pre, btn);
+  }
+</script>

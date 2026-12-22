@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../components/PostList.astro';
+import { getPosts } from '../../../lib/posts';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return [...new Set(posts.flatMap((p) => p.data.tags))].map((tag) => ({
+    params: { tag }, props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+---
+<Base title={`Articles about ${tag} | Jafar Sarif`} description={`Technical articles by Jafar Sarif about ${tag}.`}>
+  <section class="band top" style="padding-top:28px"><h1>Articles about {tag}</h1></section>
+  <section class="band"><PostList posts={posts} /><p style="margin-top:28px"><a href="/writing/">All articles</a></p></section>
+</Base>

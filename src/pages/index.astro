@@ -1,0 +1,87 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/profile.jpeg';
+import Base from '../layouts/Base.astro';
+import Fuzzer from '../components/Fuzzer.astro';
+import PostList from '../components/PostList.astro';
+import { profile, focus, jobs, projects } from '../data/profile';
+import { getPosts } from '../lib/posts';
+const posts = (await getPosts()).slice(0, 3);
+const schema = {
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    url: Astro.site!.href,
+    jobTitle: profile.role,
+    image: new URL(photo.src, Astro.site).href,
+    worksFor: { '@type': 'Organization', name: profile.company },
+    address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressCountry: 'IN' },
+    alumniOf: 'Indian Institute of Information Technology Allahabad',
+    knowsAbout: ['Fuzzing', 'Application security', 'AI security', 'Penetration testing', 'Threat modeling', 'Vulnerability management'],
+    sameAs: [profile.linkedin, profile.github],
+  },
+};
+---
+<Base title="Jafar Sarif, Senior Security Engineer" description={profile.description} schema={schema}>
+  <section class="band top hero">
+    <div>
+      <Image class="me" src={photo} alt="Jafar Sarif" width={256} loading="eager" />
+      <h1>Jafar Sarif finds vulnerabilities and builds the tools that find more of them</h1>
+      <p>Senior Security Engineer at Netskope in Bengaluru, leading the fuzzing initiative. Previously product security at Citrix, and firmware and AI platform security at Intel.</p>
+      <p class="links"><a href="/experience/">See my experience</a> <a href={profile.resume}>Resume (PDF)</a> <a href={`mailto:${profile.email}`}>Email me</a></p>
+    </div>
+    <Fuzzer />
+  </section>
+
+  {posts.length > 0 && (
+    <section class="band">
+      <div class="head"><h2>Latest writing</h2><a href="/writing/">All articles</a></div>
+      <PostList posts={posts} heading="h3" />
+    </section>
+  )}
+
+  <section class="band tint">
+    <div class="head"><h2>What I work on</h2></div>
+    <div class="focus">
+      {focus.map((f) => <div><h3>{f.title}</h3><p>{f.text}</p><p class="soft small">{f.tools}</p></div>)}
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="head"><h2>Where I’ve worked</h2><a href="/experience/">Full experience</a></div>
+    <ol class="jobs">
+      {jobs.map((j) => <li><span class="soft">{j.from} – {j.to}</span><h3>{j.company}</h3><p>{j.role}<br /><span class="soft">{j.short}</span></p></li>)}
+    </ol>
+  </section>
+
+  <section class="band tint">
+    <div class="head"><h2>Earlier projects</h2><a href={profile.github}>More on GitHub</a></div>
+    <div class="focus three">
+      {projects.map((p) => <div><h3>{p.url ? <a href={p.url}>{p.title}</a> : p.title}</h3><p>{p.text}</p><p class="soft small">{p.tools}</p></div>)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 5vw, 72px); align-items: center; padding-top: clamp(20px, 3vw, 44px); }
+  .hero h1 { font-size: clamp(1.9rem, 3.5vw, 2.7rem); }
+  .me { display: block; width: 128px; border-radius: 50%; margin-bottom: 24px; }
+  .hero > div > p:not(.links) { color: var(--soft); }
+  .hero > div > p { margin-top: 22px; font-size: 1.15rem; max-width: 34rem; }
+  .hero .links { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+  .links a { min-height: 48px; display: inline-flex; align-items: center; font-weight: 650; }
+  .links a:first-child { background: var(--accent); color: var(--on-accent); padding: 0 22px; text-decoration: none; }
+  .links a:first-child:hover { filter: brightness(1.12); }
+  .focus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 6vw, 88px); }
+  .focus.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 48px; }
+  .focus p { margin-top: 10px; }
+  .jobs { list-style: none; margin: 0; padding: 0; }
+  .jobs li { display: grid; grid-template-columns: 11rem 11rem minmax(0, 1fr); gap: 4px 32px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .jobs h3 { line-height: 1.6; }
+  @media (max-width: 860px) {
+    .hero, .focus.three { grid-template-columns: minmax(0, 1fr); }
+    .jobs li { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) { .focus { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../assets/profile.jpeg';
+import Base from '../layouts/Base.astro';
+import { profile, jobs, education, skills, award } from '../data/profile';
+---
+<Base title="Experience | Jafar Sarif, Security Engineer" description="Security engineering experience of Jafar Sarif at Netskope, Citrix, Intel and McAfee: fuzzing, penetration testing, AI security, threat modeling and vulnerability management.">
+  <section class="band top intro">
+    <div>
+      <h1>Experience</h1>
+      <p>More than five years breaking and securing products across web, API, cloud, thick-client, firmware and AI surfaces, and building the automation behind that work.</p>
+      <p class="noprint"><a href={profile.resume}>Download my resume (PDF)</a></p>
+    </div>
+    <Image src={photo} alt="Jafar Sarif" width={360} />
+  </section>
+  <section class="band">
+    {jobs.map((j) => (
+      <article>
+        <p class="soft">{j.from} – {j.to}</p>
+        <div>
+          <h2>{j.role}</h2>
+          <p class="co">{j.company}</p>
+          <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      </article>
+    ))}
+  </section>
+  <section class="band tint">
+    <h2>Skills</h2>
+    <dl>{skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+  </section>
+  <section class="band two">
+    <div>
+      <h2>Education</h2>
+      {education.map((e) => <p><strong>{e.degree}</strong><br />{e.school}<br /><span class="soft">{e.when}</span></p>)}
+    </div>
+    <div><h2>Recognition</h2><p>{award}</p></div>
+  </section>
+</Base>
+
+<style>
+  .intro { border-bottom: 1px solid var(--line); display: flex; gap: 32px; justify-content: space-between; align-items: center; padding-top: 28px; }
+  .intro a { color: var(--link); font-weight: 650; }
+  .intro p { color: var(--soft); margin-top: 16px; font-size: 1.15rem; max-width: 40rem; }
+  .intro img { width: clamp(96px, 15vw, 180px); border-radius: 50%; flex: none; }
+  article { display: grid; grid-template-columns: 11rem minmax(0, 46rem); gap: 4px 32px; padding: 30px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+  article:first-child { border: 0; padding-top: 0; }
+  article h2 { font-size: 1.4rem; }
+  .co { font-weight: 600; margin-top: 4px; }
+  ul { margin: 14px 0 0; padding-left: 1.15em; }
+  li + li { margin-top: 7px; }
+  dl { margin: 24px 0 0; }
+  dl div { display: grid; grid-template-columns: 11rem minmax(0, 46rem); gap: 2px 32px; padding: 14px 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 650; line-height: 1.35; }
+  dd { margin: 0; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 64px; }
+  .two p { margin-top: 18px; }
+  @media (max-width: 700px) { article, dl div, .two { grid-template-columns: minmax(0, 1fr); } }
+</style>

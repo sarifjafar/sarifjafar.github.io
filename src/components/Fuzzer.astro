@@ -1,0 +1,113 @@
+---
+import { createFuzzer, STATES, CLASSES } from '../lib/toyfuzz.js';
+const SEED = 7, WARMUP = 40;
+const f = createFuzzer(SEED);
+for (let i = 0; i < WARMUP; i++) f.step();
+const heat = (n: number) => (n ? Math.min(4, 1 + Math.floor(Math.log10(n))) : 0);
+---
+<figure id="fuzzer" data-seed={SEED} data-warmup={WARMUP}>
+  <div class="map" aria-hidden="true">
+    <span></span>
+    {CLASSES.map((c) => <b>{c}</b>)}
+    {STATES.map((s, r) => (
+      <>
+        <b class="row">{s}</b>
+        {CLASSES.map((_, c) => <i data-heat={heat(f.hits[r * CLASSES.length + c])}></i>)}
+      </>
+    ))}
+  </div>
+  <div class="bar">
+    <output><span id="fz-label">input</span> <code id="fz-input">{f.input}</code></output>
+    <button id="fz-btn" type="button" hidden>Pause</button>
+  </div>
+  <figcaption>
+    A toy fuzzer attacking a small JSON parser with a bug planted in it. Rows are parser states, columns are the next
+    character; squares fill in as inputs reach them.
+    <span class="stats"><b id="fz-execs">{f.execs}</b> runs, <b id="fz-cov">{f.covered}</b> of {f.hits.length} squares reached</span>
+  </figcaption>
+</figure>
+
+<style>
+  figure { margin: 0; }
+  .map { display: grid; grid-template-columns: 4.6rem repeat(12, minmax(0, 1fr)); gap: 3px; font-size: 13px; line-height: 1; }
+  .map b { font: 13px/1 var(--mono); text-align: center; align-self: end; padding-bottom: 5px; white-space: pre; }
+  .map .row { text-align: left; align-self: center; padding: 0; }
+  i { height: clamp(20px, 2.35vw, 30px); background: var(--h0); }
+  i[data-heat='1'] { background: var(--h1); }
+  i[data-heat='2'] { background: var(--h2); }
+  i[data-heat='3'] { background: var(--h3); }
+  i[data-heat='4'] { background: var(--h4); }
+  i.crash[data-heat] { background: var(--crash); }
+  .bar { display: flex; align-items: stretch; margin-top: 14px; border: 1px solid var(--line); background: var(--tint); min-height: 48px; }
+  output { flex: 1; padding: 12px 16px; white-space: nowrap; overflow: hidden; }
+  output span { color: var(--soft); margin-right: 10px; }
+  code { white-space: pre; font-size: .95rem; }
+  button { border: 0; background: transparent; color: var(--accent); font: 650 1rem 'Archivo Variable', sans-serif; padding: 0 20px; margin: 4px; cursor: pointer; }
+  button:hover { background: var(--h0); }
+      .crashed output span { color: var(--crash); font-weight: 700; }
+  figcaption { color: var(--soft); margin-top: 12px; font-size: .92rem; line-height: 1.45; }
+  .stats { display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 520px) {
+    .map { grid-template-columns: 4.4rem repeat(12, minmax(0, 1fr)); gap: 2px; }
+    .map > b:not(.row) { font-size: 0; }
+  }
+  @media print { figure { display: none; } }
+</style>
+
+<script>
+  import { createFuzzer } from '../lib/toyfuzz.js';
+  const root = document.querySelector<HTMLElement>('#fuzzer');
+  if (root) {
+    const $ = (id: string) => document.getElementById(id)!;
+    const cells = [...root.querySelectorAll<HTMLElement>('i')];
+    const btn = $('fz-btn') as HTMLButtonElement;
+    let f = createFuzzer(Number(root.dataset.seed));
+    for (let i = 0; i < Number(root.dataset.warmup); i++) f.step();
+    let running = false, visible = true, frame = 0, tick = 0, last = 0;
+
+    const draw = () => {
+      cells.forEach((c, i) => {
+        const n = f.hits[i];
+        const h = String(n ? Math.min(4, 1 + Math.floor(Math.log10(n))) : 0);
+        if (c.dataset.heat !== h) c.dataset.heat = h;
+      });
+      $('fz-input').textContent = f.input;
+      $('fz-execs').textContent = f.execs.toLocaleString('en');
+      $('fz-cov').textContent = String(f.covered);
+    };
+    const loop = (now: number) => {
+      frame = 0;
+      if (!running || !visible) return;
+      // About 500 runs a second whatever the frame rate.
+      const runs = Math.min(150, Math.round((now - last) / 2));
+      last = now;
+      for (let i = 0; i < runs; i++) f.step();
+      if (f.crash !== null) {
+        running = false;
+        draw();
+        root.classList.add('crashed');
+        cells[4 * 12 + 11].classList.add('crash'); // state "key \u", input ended
+        $('fz-label').textContent = 'crash';
+        btn.textContent = 'Fuzz again';
+        return;
+      }
+      if (++tick % 4 === 0) draw();
+      frame = requestAnimationFrame(loop);
+    };
+    const wake = () => { if (running && visible && !frame) { last = performance.now(); frame = requestAnimationFrame(loop); } };
+    const setRunning = (on: boolean) => { running = on; btn.textContent = on ? 'Pause' : 'Run'; wake(); };
+
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      if (f.crash !== null) {
+        f = createFuzzer(Math.floor(Math.random() * 2 ** 32));
+        root.classList.remove('crashed');
+        cells.forEach((c) => c.classList.remove('crash'));
+        $('fz-label').textContent = 'input';
+        setRunning(true);
+      } else setRunning(!running);
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(root);
+    setRunning(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+</script>
